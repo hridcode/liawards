@@ -5,6 +5,7 @@ window.onload = () => {
     const game = new Chess();
 
     const bottomClock = document.querySelector('.rclock-bottom');
+    const topClock = document.querySelector('.rclock-top');
 
     let invert = false;
 
@@ -18,20 +19,36 @@ window.onload = () => {
     
     const moveList = document.querySelector('i5d');
     let gameResult;
-    
+
+    let lastTime;
+    let moveTimes = [];
+
     let gameInterval = setInterval(() => {
-        // console.log('tick');
         if (!moveList.querySelector('app')) return;
-        // console.log('app exists');
+
         moves = getMoves();
         let lastMove = moves[moves.length - 1];
         if (currentMove !== lastMove || halfMoves !== moves.length) {
-            console.log('Played:', lastMove);
+            let time = Date.now();
+            if (halfMoves < 2) {
+                moveTimes.push(0);
+                lastTime = time;
+            } else {
+                moveTimes.push((time - lastTime) / 1000);
+                lastTime = time;
+            }
+            
+            game.move(moves[moves.length - 1]);
+
+            console.log(`Played: ${moves[moves.length - 1]} (FEN: ${game.fen()})`);
+            console.log(`Time taken: ${moveTimes[moveTimes.length - 1]}s`);
         }
+
         currentMove = lastMove;
         halfMoves = moves.length;
 
         gameResult = document.querySelector('.result-wrap .result');
+
         if (gameResult) {
             clearInterval(gameInterval);
             console.log('Game finished!');
@@ -44,54 +61,16 @@ function getMoves() {
     return Array.from(moves).map(x => x.textContent);
 }
 
-// function getPieces(invert = false) {
-//     const pieces = board.querySelectorAll('piece');
-//     const squareSize = Math.floor(board.clientWidth / 8);
+function scanAchievements(game) {
+    `
+    === Achievements: ===
+    
+    - Pawn/bishop/rook/queen/knight/king checkmate
+    - Castle checkmate
+    - Smothered checkmate
+    - Full house
+    - Royal fork
+    `
 
-//     const result = [];
-
-//     for (const piece of pieces) {
-//         const [pieceColor, pieceType] = piece.classList;
-
-//         const pieceTransform = piece.getAttribute("style");
-//         console.log(piece, pieceTransform);
-       
-//         let pixelMatch = pieceTransform.match(/translate\((\d+)px, (\d+)px\)/)
-//         let positionMatch = pieceTransform.match(/top:\s*([0-9.]+)%;\s*left:\s*([0-9.]+)%/);
-
-//         let x;
-//         let y;
-//         let squareX;
-//         let squareY;
-
-//         console.log(pieceTransform, pixelMatch, positionMatch);
-
-//         if (pixelMatch) {
-//             [x, y] = pixelMatch.slice(1, 3);
-//             [x, y] = [+y, +x];
-//             [squareX, squareY] = [Math.floor(x / squareSize), Math.floor(y / squareSize)];
-//         } else if (positionMatch) {
-//             [x, y] = positionMatch.slice(1, 3);
-//             [x, y] = [+y, +x];
-//             [squareX, squareY] = [x / 12.5, y / 12.5];
-//         }
-
-//         squareY = 7 - squareY;
-
-//         if (invert) {
-//             squareX = 7 - squareX;
-//             squareY = 7 - squareY;
-//         }
-
-//         let columns = ["a", "b", "c", "d", "e", "f", "g", "h"];
-
-//         console.log(squareX, squareY);
-
-//         result.push({
-//             piece: pieceColor[0] + pieceType[0].toUpperCase(),
-//             square: columns[squareX] + (squareY + 1)
-//         });
-//     }
-
-//     return result;
-// }
+    let achievements = [];
+}
